@@ -32,6 +32,9 @@ npm run preview    # serve dist/ at http://localhost:4173
 npm run optimize:images   # rebuild public/images from design-assets/source (optional)
 ```
 
+- `.env.example` documents the only environment variable (`VITE_SITE_URL`); copy it to `.env` if you need to override the default. No `.env` file with real values is included, and no secrets belong in the project.
+- The full architecture, data schemas, integrations and merge notes are in **[PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)**.
+
 To point SEO tags at a different origin, set `VITE_SITE_URL` at build time:
 
 ```bash
@@ -82,6 +85,8 @@ svdt-website/
 │  └─ pages/                   # one file per route
 ├─ docs/DATA_PROVENANCE.md     # where every fact and number comes from
 ├─ CREDITS.md                  # image, map, font and review attribution
+├─ PROJECT_STRUCTURE.md        # architecture, schemas, integrations and merge notes
+├─ .env.example                # documented environment variables (no secrets)
 └─ README.md
 ```
 
