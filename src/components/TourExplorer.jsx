@@ -21,8 +21,8 @@ const ROLE_TEXT = {
   start: 'Start',
   outbound: 'Outbound stop',
   intermediate: 'En route',
-  darshan: 'Kashi darshan',
-  final: 'Final destination',
+  darshan: 'Darshan',
+  final: 'Final / Home',
   return: 'Return journey',
 }
 
@@ -154,7 +154,7 @@ export default function TourExplorer({ tour }) {
               </p>
               <p className="text-[11px] text-ink-900/45">
                 {isKashi
-                  ? 'Outbound 01–08 · Kashi darshan 09–18 · Return 19–22'
+                  ? 'Outbound 01–10 · Darshan 11–16 · Return 17–22'
                   : `${items.length} stops in travelling order`}
               </p>
             </div>

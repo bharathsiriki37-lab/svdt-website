@@ -63,16 +63,16 @@ The five signature routes are exactly: **Srisailam Mallikarjuna Jyotirlinga**, *
 svdt-website/
 ├─ index.html                  # base meta, fonts, TravelAgency JSON-LD (static)
 ├─ public/images/
-│  ├─ brand/                   # archived official logo + favicon
+│  ├─ brand/                   # official 2026 SVDT logo + favicon
 │  ├─ fleet/                   # 5 real SVDT coach/interior WebPs
-│  ├─ destinations/            # 28 unique destination photos (26 stops + 2 route gallery frames)
+│  ├─ destinations/            # 29 unique destination photos (27 records + 2 route gallery frames)
 │  └─ maps/india-location-map.svg
-├─ design-assets/source/       # original source photos (bus, brand, destinations, map)
+├─ design-assets/source/       # original source photos (bus, brand, destinations, map) + SVDT flyer
 ├─ scripts/optimize-images.mjs # sharp pipeline: crops, resizes, WebP
 ├─ src/
 │  ├─ data/                    # structured, human-editable content
 │  │  ├─ business.js           # identity, address, phones, geo, rating, services, reviews
-│  │  ├─ destinations.js       # 26 destination records: coordinates, photo, copy
+│  │  ├─ destinations.js       # 27 destination records: coordinates, photo, copy
 │  │  ├─ tours.js              # 5 tours, Kashi legs, ordered stops + roles
 │  │  ├─ fleet.js              # fleet records (observed-only specs)
 │  │  └─ credits.js            # asset attribution
@@ -105,10 +105,10 @@ Base SEO tags and the `TravelAgency` JSON-LD block are static in `index.html`; p
 `src/components/KashiMap.jsx` renders the 22-stop circuit as an inline SVG on the India locator:
 
 - **True geography** — 22 coordinates projected with a bounding-box projection (`N 37.5°, S 5.0°, W 67.0°, E 99.0°`). Route polylines join true projected points; the map is labelled indicative and not to scale.
-- **Four presets** — All India, Outbound (stops 1–18), Kashi Darshan (zoomed to Varanasi), Return (Kashi → Sarnath → Gaya → Bodh Gaya → Bhadrachalam → home) plus zoom controls that focus on the selected stop.
-- **Overview** — the nine Varanasi shrines are clustered into a `Kashi darshan · 9 stops` button (marker 18 / Kashi Vishwanath stays on the map). Selecting a shrine from the stop list or the cluster opens the Kashi view.
-- **Kashi zoom** — the ten Varanasi shrines plus nearby Sarnath fan out into a readable card layout with leader lines and true-location dots pointing back to their real spots. From 600 px card width the layout is **wide** (all fanned labels shown); below 600 px it is **compact** (selected label only).
-- **Collision handling** — crowded markers in the overview/outbound/return views get deterministic screen-space seeds and de-overlap relaxation; labels are placed with a collision-aware routine that avoids markers, the selected ring, the zoom controls and card edges, shrinking from 13 px down to 10 px only when needed.
+- **Stop order from the SVDT flyer** — 22 stops, from Annavaram (01) along the east coast and Odisha to Puri and Sakshi Gopal (10), then Dakshineswar, Kalighat, Gaya, Bodh Gaya, Kashi and Ayodhya (11–16), and home through Prayagraj, Visakhapatnam and Rajamahendravaram (17–22).
+- **Four presets** — All India, Outbound (stops 01–10), Darshan (11–16) and Return (17–22), each using a fitted view of its leg, plus zoom controls that focus on the selected stop.
+- **Solid outbound / dashed return** — the outbound polyline runs 1 → 16; the dashed return runs 16 → 22. Crowded markers are seeded and de-overlapped in screen space, with dashed leader lines back to their true locations.
+- **Labels** — from 600 px card width all labels in the current view are shown; below 600 px only the selected stop's label is shown, placed around its selection ring by a collision-aware routine that avoids markers, the zoom controls and card edges, shrinking from 13 px down to 10 px only when needed.
 - **Accessibility** — every marker is a focusable `role="button"` with `aria-label` (`Stop n: name`) and `aria-pressed`; Enter/Space select; the zoom controls and presets are real buttons with pressed state; a screen-reader summary describes the current view and selection.
 
 Other four tours use `src/components/RouteMap.jsx`, which draws their simple stop sequences on the same locator.
@@ -124,7 +124,7 @@ Other four tours use `src/components/RouteMap.jsx`, which draws their simple sto
 
 All production images are pre-optimised files in `public/images/`. `scripts/optimize-images.mjs` reproduces them from `design-assets/source/` with `sharp` (crop crops out redBus interface chrome around the coach photos, then resizes and encodes WebP).
 
-Fleet and logo assets are intentionally limited to genuine SVDT material: five real coach/interior photos from SVDT's public redBus gallery and the archived official logo/favicon. See **[CREDITS.md](CREDITS.md)** for sources, rights notes and the known gaps (current official logo, higher-resolution coach photos, per-file Wikimedia licence/author capture).
+Fleet and logo assets are intentionally limited to genuine SVDT material: five real coach/interior photos from SVDT's public redBus gallery and the official 2026 SVDT logo (supplied by the business) with a favicon cropped from its crest. Destination photos come from Wikimedia Commons except one official Sri Kanaka Mahalakshmi temple-website image. See **[CREDITS.md](CREDITS.md)** for sources, rights notes and the known gaps (higher-resolution coach photos, per-file Wikimedia licence/author capture, Kanaka temple photo permission).
 
 ## Deployment
 
@@ -140,19 +140,20 @@ The build output is a static SPA in `dist/`.
 ## Quality checks performed
 
 - `npm run build` succeeds; bundle ≈ 392 kB JS (~113 kB gzip) and ≈ 60 kB CSS (~11 kB gzip).
-- Headless Chromium checks at **1440 × 900** across all pages: navigation, configurator validation/prefill/summary/WhatsApp link, Kashi map interactions (overview → cluster zoom → list/marker selection → presets → return leg), Srisailam map, contact form, About copy, per-route titles/descriptions/canonicals, image loading and alt coverage. No console or page errors.
-- Mobile checks at **390 × 844** (touch): burger menu, scroll lock, sticky Call / WhatsApp / Get Quote bar, horizontal-overflow audit on all 13 URLs, compact Kashi map tap interactions, mobile configurator flow, full-page screenshots.
-- Kashi map geometry audit across 17 viewport widths (320 → 1440 px) × 5 states (overview, Kashi, Outbound, Return, All India): no marker–marker, marker–overlay, label–marker, label–ring, label–overlay or label–edge collisions; no console errors.
+- Headless Chromium checks at **1440 × 900** across all pages: navigation, configurator validation/prefill/summary/WhatsApp link, Kashi map interactions (All India / Outbound / Darshan / Return presets, marker/list selection, all 22 destination images), Srisailam map, contact form, About copy, per-route titles/descriptions/canonicals, image loading and alt coverage. No console or page errors.
+- Mobile checks at **390 × 844** (touch): burger menu, scroll lock, sticky Call / WhatsApp / Get Quote bar, horizontal-overflow audit on all 13 URLs, compact Kashi map tap interactions, logo fit, mobile configurator flow, full-page screenshots.
+- Kashi map geometry audit across 4 viewport widths (320, 390, 768, 1440 px) × 4 presets (All India, Outbound, Darshan, Return): no label–marker, label–label or label–edge collisions; selected-ring clearance around neighbouring markers; leg presets draw only that leg's stops and route segment; no console errors.
 
 These were ad-hoc verification scripts run during the build and are not committed to this repository.
 
 ## Known gaps & pre-launch checklist
 
 - [ ] **Confirm the production domain** and update `index.html`, `public` sitemap/robots if added, and `VITE_SITE_URL`.
-- [ ] **Replace the logo with the current official SVDT artwork** (archived 2023 logo is used now; never redraw or stretch it).
+- [x] **Official 2026 SVDT logo** — supplied by the business (`logobus.jpeg`) and used as supplied (white margin trimmed only).
 - [ ] **Swap in original high-resolution SVDT photos** for the five redBus gallery images and confirm reuse permission.
 - [ ] **Verify Wikimedia Commons licence + author for every destination photo** and add those details to `CREDITS.md` / `src/data/credits.js`.
-- [ ] **Review the Kashi 22-stop sequence with SVDT** — no original SVDT map was available; the circuit is an editorial planning sequence.
+- [x] **Kashi 22-stop sequence** — follows SVDT's Telugu yatra flyer (`locations.jpeg`). Confirm the editorial identifications of flyer stops 17 “Allahabad” (Alopi Devi Mandir) and 19 “Prayag” (Mankameshwar Temple) with SVDT if the flyer is revised.
+- [ ] **Confirm reuse permission for the Sri Kanaka Mahalakshmi temple photo** (`skmlt.in`) or replace it with an openly licensed photograph before launch.
 - [ ] **Confirm business hours** with SVDT before publishing any; the site currently says call/WhatsApp to confirm.
 - [ ] **Re-check the Google rating/reviews** (5.0 from 26 reviews, accessed December 2026) and replace or refresh the three quoted excerpts if needed.
 - [ ] **Consider pre-rendering / SSR** if organic SEO for individual routes is a priority: titles/descriptions are applied client-side, while base meta and `TravelAgency` JSON-LD are present in the served HTML.

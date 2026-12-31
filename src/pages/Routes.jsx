@@ -113,9 +113,9 @@ export default function Routes() {
 
                     <div className="mt-6 grid grid-cols-3 gap-3">
                       {[
-                        { n: '08', l: 'Outbound stops' },
-                        { n: '10', l: 'Kashi shrines' },
-                        { n: '04', l: 'Return halts' },
+                        { n: '10', l: 'Outbound stops' },
+                        { n: '06', l: 'Darshan stops' },
+                        { n: '06', l: 'Return stops' },
                       ].map((s) => (
                         <div key={s.l} className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-3 text-center">
                           <p className="font-serif text-[28px] leading-none text-gold-200">{s.n}</p>

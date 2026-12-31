@@ -47,9 +47,7 @@ export const fitPoints = (points, { minW = 240, minH = 180, pad = 0.56 } = {}) =
   return viewFromCenter((minX + maxX) / 2, (minY + maxY) / 2, w)
 }
 
-/** Width of the zoomed Kashi darshan view; below KASHI_FAN_THRESHOLD the fan opens. */
-export const KASHI_W = 12.4
-export const KASHI_FAN_THRESHOLD = 80
+/** All-India overview frame used by the interactive route maps. */
 export const OVERVIEW_VIEW = { x: -180, y: 160, w: 1900, h: 1425 }
 
 export const clampView = (view) => {

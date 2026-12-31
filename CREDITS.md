@@ -3,7 +3,7 @@
 This site is built around **real SVDT photographs** and openly licensed destination photography. Nothing here is AI-generated, no logo has been redrawn or stretched, and no stock coach or unrelated temple image is used.
 The same attribution list is published in-product at [`/photo-credits`](src/pages/PhotoCredits.jsx) and the structured data lives in [`src/data/credits.js`](src/data/credits.js).
 
-> **Before a public launch:** verify the licence and author of every Wikimedia Commons file listed below, confirm reuse permission for the redBus gallery photos with SVDT / redBus, and replace the archived logo with the current official artwork.
+> **Before a public launch:** verify the licence and author of every Wikimedia Commons file listed below, confirm reuse permission for the redBus gallery photos with SVDT / redBus, and confirm permission for the one official temple-website photograph (Sri Kanaka Mahalakshmi) with the temple.
 
 ---
 
@@ -11,10 +11,10 @@ The same attribution list is published in-product at [`/photo-credits`](src/page
 
 | Asset | File used | Source | Notes |
 | --- | --- | --- | --- |
-| SVDT logo | `public/images/brand/svdt-logo.png` (source: `design-assets/source/brand/svdt-logo.png`) | [logo.png](https://gst-contracts.s3.amazonaws.com/uploads/bcc/cms/asset/avatar/7881/logo.png) via the [archived official website](http://web.archive.org/web/20230223131316/http://www.srivijaydurgatravels.com/) (snapshot 23 Feb 2023) | Operator-published logo from SVDT's earlier official website (365 × 88 px). Displayed on a light plate, never recoloured, redrawn, stretched or AI-generated. |
-| Favicon | `public/images/brand/favicon.png` (source: `design-assets/source/brand/svdt-favicon.png`) | [fav-icon.png](https://gst-contracts.s3.amazonaws.com/uploads/bcc/cms/asset/avatar/7924/fav-icon.png) via the same archived snapshot | Operator-published favicon from the earlier site. |
+| SVDT logo | `public/images/brand/svdt-logo.png` (source: `design-assets/source/brand/svdt-logo-2026.jpeg`) | **Official logo supplied by SVDT in 2026** (`logobus.jpeg`) | Official operator-supplied artwork (891 × 752 px output). Only the surrounding white margin was trimmed for the web asset; the logo sits on a white plate and is never recoloured, redrawn, stretched or AI-generated. The earlier 2023 archived logo has been retired. |
+| Favicon | `public/images/brand/favicon.png` | Cropped from the same 2026 official logo (`logobus.jpeg`) | The temple crest from the supplied logo, padded to 64 × 64 px on white. Not redrawn or AI-generated. |
 
-**Known gap.** The brief asked for the *official* SVDT logo and a white / maroon / grey-wave bus photo set. The current official logo file was not available when this site was built; the archived operator logo above is a faithful stand-in until SVDT supplies current artwork. Swap in the new file at the same path (keep the aspect ratio) and no code changes are needed.
+**Logo note.** The brief asked for SVDT's official logo. SVDT supplied `logobus.jpeg` in 2026; it replaces the earlier archived 2023 stand-in previously used on this site. To update the logo later, replace `design-assets/source/brand/svdt-logo-2026.jpeg`, adjust the crop boxes in `scripts/optimize-images.mjs` if needed, and run `npm run optimize:images`.
 
 ---
 
@@ -38,40 +38,47 @@ Every fleet image is an actual photograph from **Sri Vijaya Durga Travels' publi
 
 ---
 
-## 3. Destination & route photographs — Wikimedia Commons
+## 3. Destination & route photographs — Wikimedia Commons and one official temple source
 
-Each destination record owns **one unique photograph** of that place; no image is reused for a different destination. The two additional files are route gallery frames (Rameswaram corridor, Sabarimala steps). Every file links to its Commons page here and on the site's `/photo-credits` page.
+Each destination record owns **one unique photograph** of that place; no image is reused for a different destination. The two additional files are route gallery frames (Rameswaram corridor, Sabarimala steps). Every Wikimedia file links to its Commons page here and on the site's `/photo-credits` page; the single non-Commons photograph is credited to its official source.
 
-| Destination record | Used for | Wikimedia Commons file |
+| Destination record | Used for | Source |
 | --- | --- | --- |
-| `rajamahendravaram` | Rajamahendravaram (start) | [Sunset at Godavri.JPG](https://commons.wikimedia.org/wiki/File:Sunset_at_Godavri.JPG) |
-| `vijayawada` | Kanaka Durga Temple, Vijayawada | [Kanakadurga Temple gopuram.jpg](https://commons.wikimedia.org/wiki/File:Kanakadurga_Temple_gopuram.jpg) |
-| `yadadri` | Yadadri Lakshmi Narasimha Swamy Temple | [Yadadri Temple on the hilltop.jpg](https://commons.wikimedia.org/wiki/File:Yadadri_Temple_on_the_hilltop.jpg) |
-| `koradi` | Shri Mahalaxmi Jagdamba Temple, Koradi | [SHREE MAHALAXMI JAGDAMBA KORADI.jpg](https://commons.wikimedia.org/wiki/File:SHREE_MAHALAXMI_JAGDAMBA_KORADI.jpg) |
-| `jabalpur` | Bhedaghat, Jabalpur | [Bhedaghat Jbp.jpg](https://commons.wikimedia.org/wiki/File:Bhedaghat_Jbp.jpg) |
-| `chitrakoot` | Ramghat, Chitrakoot | [Mandakini river in chitrkoot.jpg](https://commons.wikimedia.org/wiki/File:Mandakini_river_in_chitrkoot.jpg) |
-| `prayagraj` | Triveni Sangam, Prayagraj | [NorthIndiaCircuit 250.jpg](https://commons.wikimedia.org/wiki/File:NorthIndiaCircuit_250.jpg) |
-| `ayodhya` | Shri Ram Janmabhoomi Mandir, Ayodhya | [Shri Ram Janambhoomi Mandir, Ayodhya Dham.jpg](https://commons.wikimedia.org/wiki/File:Shri_Ram_Janambhoomi_Mandir%2C_Ayodhya_Dham.jpg) |
-| `annapurna` | Annapurna Devi Mandir, Varanasi | [Varanasi 110n Annapurna Darbar (34650466720).jpg](https://commons.wikimedia.org/wiki/File:Varanasi_110n_Annapurna_Darbar_(34650466720).jpg) |
-| `vishalakshi` | Vishalakshi Temple, Varanasi | [காசி விசாலாட்சி கோயில்.jpg](https://commons.wikimedia.org/wiki/File:%E0%AE%95%E0%AE%BE%E0%AE%9A%E0%AE%BF_%E0%AE%B5%E0%AE%BF%E0%AE%9A%E0%AE%BE%E0%AE%B2%E0%AE%BE%E0%AE%9F%E0%AF%8D%E0%AE%9A%E0%AE%BF_%E0%AE%95%E0%AF%8B%E0%AE%AF%E0%AE%BF%E0%AE%B2%E0%AF%8D.jpg) |
-| `kaalBhairav` | Kaal Bhairav Mandir, Varanasi | [The Vice President of Bharat, Shri C. P. Radhakrishnan and the Chief Minister of Uttar Pradesh, Shri Yogi Adityanath offer prayers at Shri Kaal Bhairav Temple in Varanasi.jpg](https://commons.wikimedia.org/wiki/File:The_Vice_President_of_Bharat%2C_Shri_C._P._Radhakrishnan_and_the_Chief_Minister_of_Uttar_Pradesh%2C_Shri_Yogi_Adityanath_offer_prayers_at_Shri_Kaal_Bhairav_Temple_in_Varanasi.jpg) |
-| `sankatMochan` | Sankat Mochan Hanuman Temple, Varanasi | [Sankat Mochan temple entrance, Varanasi - IRCTC 2017 (1).jpg](https://commons.wikimedia.org/wiki/File:Sankat_Mochan_temple_entrance%2C_Varanasi_-_IRCTC_2017_(1).jpg) |
-| `durgaKund` | Durga Kund (Durga Mandir), Varanasi | [Durga Temple gate.JPG](https://commons.wikimedia.org/wiki/File:Durga_Temple_gate.JPG) |
-| `tulsiManas` | Tulsi Manas Mandir, Varanasi | [Manas Mandir.jpg](https://commons.wikimedia.org/wiki/File:Manas_Mandir.jpg) |
-| `newVishwanath` | New Vishwanath Temple, BHU | [New Vishwanath Temple at BHU.jpg](https://commons.wikimedia.org/wiki/File:New_Vishwanath_Temple_at_BHU.jpg) |
-| `dashashwamedh` | Dashashwamedh Ghat, Varanasi | [Dasaswamedh ghat-varanasi_india-andres_larin.jpg](https://commons.wikimedia.org/wiki/File:Dasaswamedh_ghat-varanasi_india-andres_larin.jpg) |
-| `manikarnika` | Manikarnika Ghat, Varanasi | [Manikarnika Ghat, Varanasi, Uttar Pradesh, India (2011) 5.jpg](https://commons.wikimedia.org/wiki/File:Manikarnika_Ghat%2C_Varanasi%2C_Uttar_Pradesh%2C_India_(2011)_5.jpg) |
-| `kashiVishwanath` | Kashi Vishwanath Temple, Varanasi | [Kashi Vishwanath Temple in 2025.jpg](https://commons.wikimedia.org/wiki/File:Kashi_Vishwanath_Temple_in_2025.jpg) |
-| `sarnath` | Sarnath — Dhamek Stupa & ruins | [Ancient Buddhist monasteries near Dhamekh Stupa Monument Site, Sarnath.jpg](https://commons.wikimedia.org/wiki/File:Ancient_Buddhist_monasteries_near_Dhamekh_Stupa_Monument_Site%2C_Sarnath.jpg) |
-| `gaya` | Vishnupad Temple, Gaya | [Vishnupad Temple,Updated.jpg](https://commons.wikimedia.org/wiki/File:Vishnupad_Temple%2CUpdated.jpg) |
-| `bodhgaya` | Mahabodhi Temple, Bodh Gaya | [Mahabodhitemple.jpg](https://commons.wikimedia.org/wiki/File:Mahabodhitemple.jpg) |
-| `bhadrachalam` | Sita Ramachandraswamy Temple, Bhadrachalam | [Sri sita rama temple bhadrachalam temple view.jpg](https://commons.wikimedia.org/wiki/File:Sri_sita_rama_temple_bhadrachalam_temple_view.jpg) |
+| `rajamahendravaram` | Rajamahendravaram (start and final homecoming) | [Sunset at Godavri.JPG](https://commons.wikimedia.org/wiki/File:Sunset_at_Godavri.JPG) |
+| `vijayawada` | Kanaka Durga Temple, Vijayawada (en route on the other four tours) | [Kanakadurga Temple gopuram.jpg](https://commons.wikimedia.org/wiki/File:Kanakadurga_Temple_gopuram.jpg) |
+| `annavaram` | Sri Satyanarayana Swamy Temple, Annavaram (stop 01) | [East gopuram at Annavaram Temple 01.jpg](https://commons.wikimedia.org/wiki/File:East_gopuram_at_Annavaram_Temple_01.jpg) |
+| `anakapalli` | Sri Nookambika Ammavari Temple, Anakapalli (stop 02) | [Nookalamma Thalli Temple.jpg](https://commons.wikimedia.org/wiki/File:Nookalamma_Thalli_Temple.jpg) |
+| `simhachalam` | Sri Varaha Lakshmi Narasimha Temple, Simhachalam (stop 03) | [Sri Varaha Lakshmi Narasimha temple, Simhachalam.jpg](https://commons.wikimedia.org/wiki/File:Sri_Varaha_Lakshmi_Narasimha_temple%2C_Simhachalam.jpg) |
+| `arasavalli` | Sri Suryanarayana Swamy Temple, Arasavalli (stop 04) | [Arasavilli Sri Suryanarayanamurty Remple of Srikakulam. Andhrapradesh (4).JPG](https://commons.wikimedia.org/wiki/File:Arasavilli_Sri_Suryanarayanamurty_Remple_of_Srikakulam._Andhrapradesh_(4).JPG) |
+| `srikurmam` | Sri Kurmanatha Temple, Srikurmam (stop 05) | [Srikurmam Temple view Srikakulam.jpg](https://commons.wikimedia.org/wiki/File:Srikurmam_Temple_view_Srikakulam.jpg) |
+| `mukhalingam` | Sri Mukhalingeswara Swamy Temple, Mukhalingam (stop 06) | [Main entrance of the temple with Three Dome's.jpg](https://commons.wikimedia.org/wiki/File:Main_entrance_of_the_temple_with_Three_Dome%27s.jpg) |
+| `bhubaneswar` | Lingaraj Temple, Bhubaneswar (stop 07) | [Lingaraj Temple , Bhubaneswar.jpg](https://commons.wikimedia.org/wiki/File:Lingaraj_Temple_,_Bhubaneswar.jpg) |
+| `konark` | Konark Sun Temple (stop 08) | [Konarka Temple.jpg](https://commons.wikimedia.org/wiki/File:Konarka_Temple.jpg) |
+| `puri` | Shri Jagannath Temple, Puri (stop 09) | [Shri Jagannath temple.jpg](https://commons.wikimedia.org/wiki/File:Shri_Jagannath_temple.jpg) |
+| `sakshigopal` | Sri Sakshigopal Temple, Sakhigopal (stop 10) | [Gopalaji temple.jpg](https://commons.wikimedia.org/wiki/File:Gopalaji_temple.jpg) |
+| `dakshineswar` | Dakshineswar Kali Temple, Kolkata (stop 11) | [Dakhineshwar Temple beside the Hoogly, West Bengal.JPG](https://commons.wikimedia.org/wiki/File:Dakhineshwar_Temple_beside_the_Hoogly,_West_Bengal.JPG) |
+| `kalighat` | Kalighat Kali Temple, Kolkata (stop 12) | [Kalighat Kali Temple after renovation.jpg](https://commons.wikimedia.org/wiki/File:Kalighat_Kali_Temple_after_renovation.jpg) |
+| `gaya` | Vishnupad Temple, Gaya (stop 13) | [Vishnupad Temple,Updated.jpg](https://commons.wikimedia.org/wiki/File:Vishnupad_Temple%2CUpdated.jpg) |
+| `bodhgaya` | Mahabodhi Temple, Bodh Gaya (stop 14) | [Mahabodhitemple.jpg](https://commons.wikimedia.org/wiki/File:Mahabodhitemple.jpg) |
+| `kashiVishwanath` | Kashi Vishwanath Temple, Varanasi (stop 15) | [Kashi Vishwanath Temple in 2025.jpg](https://commons.wikimedia.org/wiki/File:Kashi_Vishwanath_Temple_in_2025.jpg) |
+| `ayodhya` | Shri Ram Janmabhoomi Mandir, Ayodhya (stop 16) | [Shri Ram Janambhoomi Mandir, Ayodhya Dham.jpg](https://commons.wikimedia.org/wiki/File:Shri_Ram_Janambhoomi_Mandir%2C_Ayodhya_Dham.jpg) |
+| `alopiDevi` | Alopi Devi Mandir, Prayagraj — flyer stop 17 “Allahabad” | [Alop Shankari Devi Mandir.jpg](https://commons.wikimedia.org/wiki/File:Alop_Shankari_Devi_Mandir.jpg) |
+| `prayagraj` | Triveni Sangam, Prayagraj (stop 18) | [NorthIndiaCircuit 250.jpg](https://commons.wikimedia.org/wiki/File:NorthIndiaCircuit_250.jpg) |
+| `mankameshwar` | Mankameshwar Temple, Prayagraj — flyer stop 19 “Prayag” | [Golden domes of Mankameshwar Temple courtyard, Prayagraj (2026-12-24).jpg](https://commons.wikimedia.org/wiki/File:Golden_domes_of_Mankameshwar_Temple_courtyard%2C_Prayagraj_(2026-12-24).jpg) |
+| `kanakaMahalakshmi` | Sri Kanaka Mahalakshmi Ammavari Devasthanam, Visakhapatnam (stop 20) | **Official temple website gallery:** [skmlt.in](https://skmlt.in/) (image `1.png`) |
+| `kailasagiri` | Kailasagiri, Visakhapatnam (stop 21) | [Kailasagiri.jpg](https://commons.wikimedia.org/wiki/File:Kailasagiri.jpg) |
 | `srisailam` | Mallikarjuna Temple, Srisailam | [Entrance of Srisailam temple.jpg](https://commons.wikimedia.org/wiki/File:Entrance_of_Srisailam_temple.jpg) |
 | `rameshwaram` | Ramanathaswamy Temple, Rameswaram | [Rameswaram Temple Corridor.jpg](https://commons.wikimedia.org/wiki/File:Rameswaram_Temple_Corridor.jpg) |
 | `sabarimala` | Sabarimala Ayyappa Swamy Temple | [Idol of Lord Ayyappa in a Hall at Sabarimala.jpg](https://commons.wikimedia.org/wiki/File:Idol_of_Lord_Ayyappa_in_a_Hall_at_Sabarimala.jpg) |
 | `shirdi` | Sai Baba Samadhi Mandir, Shirdi | [Samadhi Mandir of Shirdi Sai Baba.jpg](https://commons.wikimedia.org/wiki/File:Samadhi_Mandir_of_Shirdi_Sai_Baba.jpg) |
 | `rameshwaram-corridor` | Rameswaram — additional corridor frame | [Ramanathaswamy temple corridor.JPG](https://commons.wikimedia.org/wiki/File:Ramanathaswamy_temple_corridor.JPG) |
 | `sabarimala-18-steps` | Sabarimala — the eighteen sacred steps | [18 steps at sabarimala.jpg](https://commons.wikimedia.org/wiki/File:18_steps_at_sabarimala.jpg) |
+
+**Non-Commons exception — Sri Kanaka Mahalakshmi.** No suitable freely licensed photograph of this temple could be found on Wikimedia Commons, so one image from the temple's own public website gallery (`https://skmlt.in/1.png`, the decorated deity darshan) is used. It is **not** under a Wikimedia Commons licence; rights remain with Sri Kanaka Mahalakshmi Ammavari Devasthanam. It is used here as an interim, clearly disclosed source — confirm reuse permission with the temple (or replace it with an openly licensed photograph) before public launch. This is itemised in `src/data/credits.js` (custom `sourceUrl`) and on `/photo-credits`.
+
+**Commons licence note.** Wikimedia Commons files are free-licence images, but the licence varies per file (for example CC BY-SA 3.0/4.0, CC BY or CC0) and several require author attribution. This build **links** each file page rather than asserting a specific licence or author in the interface; fetch the licence and author for every file and record them before launch. Keep the Commons links intact — CC BY / CC BY-SA files require attribution and a link to the licence.
+
+---
 
 **Licence note.** Wikimedia Commons files are free-licence images, but the licence varies per file (for example CC BY-SA, CC BY or public domain) and several require author attribution. This build **links** each file page rather than asserting a specific licence or author; fetch the licence and author for every file and add them to the table (and to `src/data/credits.js`) before launch. Keep the Commons links intact — CC BY / CC BY-SA files require attribution and a link to the licence.
 
@@ -82,7 +89,7 @@ Each destination record owns **one unique photograph** of that place; no image i
 | Asset | Source | Licence / notes |
 | --- | --- | --- |
 | India locator base map (`public/images/maps/india-location-map.svg`) | [India location map.svg](https://commons.wikimedia.org/wiki/File:India_location_map.svg) by Uwe Dedering | CC BY-SA 3.0. Recoloured to the SVDT palette for this site; geography unchanged. |
-| Kashi Yatra route lines, fan layout, leader lines | Original work in [`src/lib/map.js`](src/lib/map.js) and [`src/components/KashiMap.jsx`](src/components/KashiMap.jsx) | Projection bounds N 37.5°, S 5.0°, W 67.0°, E 99.0°; viewBox `0 0 1500 1614.844`. Route lines join true coordinates and are **indicative, not to scale**. |
+| Kashi Yatra route lines, leg views, leader lines | Original work in [`src/lib/map.js`](src/lib/map.js) and [`src/components/KashiMap.jsx`](src/components/KashiMap.jsx) | Projection bounds N 37.5°, S 5.0°, W 67.0°, E 99.0°; viewBox `0 0 1500 1614.844`. Route lines join true coordinates and are **indicative, not to scale**. |
 | Contact map embed | Google Maps embed query for SVDT's listing coordinates | `https://www.google.com/maps?q=17.0088322,81.770846&z=16&output=embed`; place page `place_id:ChIJY3Lv6JulNzoR3kfb8th3CKE`. |
 
 ---

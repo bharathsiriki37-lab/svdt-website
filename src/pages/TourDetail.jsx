@@ -148,7 +148,7 @@ export default function TourDetail() {
               title={isKashi ? 'Twenty-two stops. One interactive yatra map.' : 'The yatra, stop by stop.'}
               intro={
                 isKashi
-                  ? 'Start at Rajamahendravaram and follow the numbered markers north to Kashi Vishwanath, then home again on the dashed return route. Select any marker, stop name or use the arrows to see its photo, place and experiences.'
+                  ? 'Begin at Annavaram and follow the numbered markers through the east coast, Odisha, Kolkata, Gaya, Kashi and Ayodhya, then home again on the dashed return route through Prayagraj and Visakhapatnam. Select any marker, stop name or use the arrows to see its photo, place and experiences.'
                   : 'Select a numbered marker or stop name to see the destination photograph, its place on the route and what to experience there.'
               }
             />
@@ -159,7 +159,7 @@ export default function TourDetail() {
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-maroon-700" aria-hidden="true" />
               <span>
                 {isKashi
-                  ? 'The nine old-city Kashi shrines sit close together on any map of India, so they are grouped at Varanasi in the overview. Zoom to “Kashi Darshan” — or select any shrine from the list — to see all ten fan out from their true locations. Coordinates are schematic; the map is not to scale.'
+                  ? 'The 22 kshetralu run from the Godavari to Uttar Pradesh, so closely packed markers are gently separated and joined to their true positions by dashed leader lines. Use the Outbound, Darshan and Return views — or select any stop from the list — to zoom into each leg. Coordinates are schematic; the map is not to scale.'
                   : 'Stops are joined in travelling order with a solid line, and the return leg is dashed. Coordinates are schematic and the map is not to scale.'}
               </span>
             </p>
@@ -190,7 +190,7 @@ export default function TourDetail() {
                 light
                 eyebrow="An indicative circuit"
                 title="Three legs, planned as one yatra."
-                intro="Our flagship circuit folds the journey and the destination together — outbound darshan, the Kashi cluster and the road home through Bihar and Telangana."
+                intro="Our flagship circuit folds the journey and the destination together — the east-coast and Odisha outbound, the darshan heartland of Kolkata, Gaya, Kashi and Ayodhya, and the road home through Prayagraj and Visakhapatnam."
               />
             </Reveal>
 
@@ -209,12 +209,9 @@ export default function TourDetail() {
                     <h3 className="mt-5 font-serif text-[28px] leading-[1.05] text-cream-50">{leg.title}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-cream-100/65">{leg.description}</p>
                     <p className="mt-6 border-t border-white/10 pt-4 text-xs leading-relaxed text-cream-100/45">
-                      {leg.id === 'outbound' &&
-                        'The first darshan is at Kanaka Durga, Vijayawada, followed by Yadadri, Koradi, the Narmada at Bhedaghat, Chitrakoot, Prayagraj and Ayodhya.'}
-                      {leg.id === 'kashi' &&
-                        'Annapurna, Vishalakshi, Kaal Bhairav, Sankat Mochan, Durga Kund, Tulsi Manas, New Vishwanath at BHU, Dashashwamedh Ghat, Manikarnika Ghat and Kashi Vishwanath.'}
-                      {leg.id === 'return' &&
-                        'Sarnath, Vishnupad at Gaya, the Mahabodhi Temple at Bodh Gaya and Bhadrachalam on the Godavari, before Rajamahendravaram.'}
+                      {leg.id === 'outbound' && 'Begins from Rajamahendravaram with the first darshan at Annavaram.'}
+                      {leg.id === 'darshan' && 'Kolkata’s two Kali shrines lead to Gaya, Bodh Gaya, Kashi and Ayodhya.'}
+                      {leg.id === 'return' && 'Winds through Prayagraj and Visakhapatnam, closing at home with a Ganga pooja.'}
                     </p>
                   </div>
                 </Reveal>

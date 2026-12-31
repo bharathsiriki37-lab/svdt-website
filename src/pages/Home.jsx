@@ -136,13 +136,13 @@ export default function Home() {
                   <div className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-transparent to-ink-950/25" />
 
                   {/* Official logo plate over the photo */}
-                  <div className="absolute left-4 top-4 rounded-2xl bg-cream-50 px-3 py-2 shadow-[0_16px_36px_-16px_rgba(0,0,0,0.8)] ring-1 ring-black/5 sm:left-5 sm:top-5">
+                  <div className="absolute left-4 top-4 rounded-2xl bg-white px-2 py-1.5 shadow-[0_16px_36px_-16px_rgba(0,0,0,0.8)] ring-1 ring-black/5 sm:left-5 sm:top-5">
                     <img
                       src="/images/brand/svdt-logo.png"
                       alt="Sri Vijaya Durga Travels — official logo"
-                      width="365"
-                      height="88"
-                      className="h-7 w-auto sm:h-8"
+                      width="891"
+                      height="752"
+                      className="h-16 w-auto sm:h-20"
                     />
                   </div>
 
@@ -592,8 +592,9 @@ export default function Home() {
                 </h2>
                 <p className="mt-5 max-w-xl text-pretty text-[15px] leading-relaxed text-cream-100/70">
                   Trace the whole circuit on an original interactive map — the outbound road from
-                  Rajamahendravaram, ten shrines in Varanasi, and the return through Sarnath, Gaya,
-                  Bodh Gaya and Bhadrachalam. Every stop opens its own photo and story.
+                  Annavaram through Odisha, the darshan heartland of Kolkata, Gaya, Kashi and Ayodhya,
+                  and the return through Prayagraj and Visakhapatnam to Rajamahendravaram. Every stop
+                  opens its own photo and story.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link to="/routes/kashi-yatra" className="btn-gold">
@@ -608,10 +609,10 @@ export default function Home() {
 
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {[
-                  { k: '08', t: 'Outbound stops', d: 'Rajamahendravaram to Ayodhya' },
-                  { k: '10', t: 'Kashi shrines', d: 'Including Kashi Vishwanath' },
-                  { k: '04', t: 'Return halts', d: 'Sarnath, Gaya, Bodh Gaya, Bhadrachalam' },
-                  { k: '01', t: 'Mapped circuit', d: 'Click every marker on the map' },
+                  { k: '10', t: 'Outbound stops', d: 'Annavaram to Sakshi Gopal' },
+                  { k: '06', t: 'Darshan stops', d: 'Kolkata, Gaya, Kashi and Ayodhya' },
+                  { k: '06', t: 'Return stops', d: 'Prayagraj, Vizag and home' },
+                  { k: '22', t: 'Kshetralu · one circuit', d: 'Click every marker on the map' },
                 ].map((c) => (
                   <div
                     key={c.t}

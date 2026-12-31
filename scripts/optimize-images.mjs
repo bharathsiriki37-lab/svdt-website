@@ -26,26 +26,27 @@ const buses = [
 const destinations = [
   'rajamahendravaram',
   'vijayawada',
-  'yadadri',
-  'koradi',
-  'jabalpur',
-  'chitrakoot',
   'prayagraj',
   'ayodhya',
-  'annapurna',
-  'vishalakshi',
-  'kaal-bhairav',
-  'sankat-mochan',
-  'durga-kund',
-  'tulsi-manas',
-  'new-vishwanath',
-  'dashashwamedh',
-  'manikarnika',
   'kashi-vishwanath',
-  'sarnath',
   'gaya',
   'bodhgaya',
-  'bhadrachalam',
+  'annavaram',
+  'anakapalli',
+  'simhachalam',
+  'arasavalli',
+  'srikurmam',
+  'mukhalingam',
+  'bhubaneswar',
+  'konark',
+  'puri',
+  'sakshigopal',
+  'dakshineswar',
+  'kalighat',
+  'alopi-devi',
+  'mankameshwar',
+  'kanaka-mahalakshmi',
+  'kailasagiri',
   'srisailam',
   'rameshwaram',
   'rameshwaram-corridor',
@@ -57,6 +58,23 @@ const destinations = [
 async function run() {
   await mkdir(path.join(out, 'fleet'), { recursive: true })
   await mkdir(path.join(out, 'destinations'), { recursive: true })
+  await mkdir(path.join(out, 'brand'), { recursive: true })
+
+  // Official logo supplied 2026 (design-assets/source/brand/svdt-logo-2026.jpeg).
+  // Only surrounding white margin is cropped; colours, proportions and artwork
+  // are untouched. The favicon is the temple crest from the same artwork.
+  await sharp(path.join(src, 'brand', 'svdt-logo-2026.jpeg'))
+    .extract({ left: 66, top: 141, width: 891, height: 752 })
+    .png({ palette: true, colours: 128, quality: 90, effort: 10 })
+    .toFile(path.join(out, 'brand', 'svdt-logo.png'))
+  console.log('brand  ', 'svdt-logo.png')
+
+  await sharp(path.join(src, 'brand', 'svdt-logo-2026.jpeg'))
+    .extract({ left: 396, top: 150, width: 290, height: 238 })
+    .resize({ width: 64, height: 64, fit: 'contain', background: '#ffffff' })
+    .png({ palette: true, colours: 64, quality: 90, effort: 10 })
+    .toFile(path.join(out, 'brand', 'favicon.png'))
+  console.log('brand  ', 'favicon.png')
 
   for (const [from, to, crop] of buses) {
     await sharp(path.join(src, from))

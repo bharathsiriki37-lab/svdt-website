@@ -8,79 +8,59 @@ export const busGallerySource = {
 export const destinationCredits = {
   rajamahendravaram: {
     file: 'Sunset at Godavri.JPG',
-    usedFor: 'Rajamahendravaram (start)',
+    usedFor: 'Rajamahendravaram (home and final stop)',
   },
   vijayawada: {
     file: 'Kanakadurga Temple gopuram.jpg',
     usedFor: 'Kanaka Durga Temple, Vijayawada',
   },
-  yadadri: {
-    file: 'Yadadri Temple on the hilltop.jpg',
-    usedFor: 'Yadadri Lakshmi Narasimha Swamy Temple',
+  annavaram: {
+    file: 'East gopuram at Annavaram Temple 01.jpg',
+    usedFor: 'Sri Satyanarayana Swamy Temple, Annavaram',
   },
-  koradi: {
-    file: 'SHREE MAHALAXMI JAGDAMBA KORADI.jpg',
-    usedFor: 'Shri Mahalaxmi Jagdamba Temple, Koradi',
+  anakapalli: {
+    file: 'Nookalamma Thalli Temple.jpg',
+    usedFor: 'Sri Nookambika Ammavari Temple, Anakapalli',
   },
-  jabalpur: {
-    file: 'Bhedaghat Jbp.jpg',
-    usedFor: 'Bhedaghat, Jabalpur',
+  simhachalam: {
+    file: 'Sri Varaha Lakshmi Narasimha temple, Simhachalam.jpg',
+    usedFor: 'Sri Varaha Lakshmi Narasimha Temple, Simhachalam',
   },
-  chitrakoot: {
-    file: 'Mandakini river in chitrkoot.jpg',
-    usedFor: 'Ramghat, Chitrakoot',
+  arasavalli: {
+    file: 'Arasavilli Sri Suryanarayanamurty Remple of Srikakulam. Andhrapradesh (4).JPG',
+    usedFor: 'Sri Suryanarayana Swamy Temple, Arasavalli',
   },
-  prayagraj: {
-    file: 'NorthIndiaCircuit 250.jpg',
-    usedFor: 'Triveni Sangam, Prayagraj',
+  srikurmam: {
+    file: 'Srikurmam Temple view Srikakulam.jpg',
+    usedFor: 'Sri Kurmanatha Temple, Srikurmam',
   },
-  ayodhya: {
-    file: 'Shri Ram Janambhoomi Mandir, Ayodhya Dham.jpg',
-    usedFor: 'Shri Ram Janmabhoomi Mandir, Ayodhya',
+  mukhalingam: {
+    file: "Main entrance of the temple with Three Dome's.jpg",
+    usedFor: 'Sri Mukhalingeswara Swamy Temple, Mukhalingam',
   },
-  annapurna: {
-    file: 'Varanasi 110n Annapurna Darbar (34650466720).jpg',
-    usedFor: 'Annapurna Devi Mandir, Varanasi',
+  bhubaneswar: {
+    file: 'Lingaraj Temple , Bhubaneswar.jpg',
+    usedFor: 'Lingaraj Temple, Bhubaneswar',
   },
-  vishalakshi: {
-    file: 'காசி விசாலாட்சி கோயில்.jpg',
-    usedFor: 'Vishalakshi Temple, Varanasi',
+  konark: {
+    file: 'Konarka Temple.jpg',
+    usedFor: 'Konark Sun Temple',
   },
-  kaalBhairav: {
-    file: 'The Vice President of Bharat, Shri C. P. Radhakrishnan and the Chief Minister of Uttar Pradesh, Shri Yogi Adityanath offer prayers at Shri Kaal Bhairav Temple in Varanasi.jpg',
-    usedFor: 'Kaal Bhairav Mandir, Varanasi',
+  puri: {
+    file: 'Shri Jagannath temple.jpg',
+    usedFor: 'Shri Jagannath Temple, Puri',
   },
-  sankatMochan: {
-    file: 'Sankat Mochan temple entrance, Varanasi - IRCTC 2017 (1).jpg',
-    usedFor: 'Sankat Mochan Hanuman Temple, Varanasi',
+  sakshigopal: {
+    file: 'Gopalaji temple.jpg',
+    usedFor: 'Sri Sakshigopal Temple, Sakhigopal',
   },
-  durgaKund: {
-    file: 'Durga Temple gate.JPG',
-    usedFor: 'Durga Kund (Durga Mandir), Varanasi',
+  dakshineswar: {
+    file: 'Dakhineshwar Temple beside the Hoogly, West Bengal.JPG',
+    usedFor: 'Dakshineswar Kali Temple, Kolkata',
   },
-  tulsiManas: {
-    file: 'Manas Mandir.jpg',
-    usedFor: 'Tulsi Manas Mandir, Varanasi',
-  },
-  newVishwanath: {
-    file: 'New Vishwanath Temple at BHU.jpg',
-    usedFor: 'New Vishwanath Temple, BHU',
-  },
-  dashashwamedh: {
-    file: 'Dasaswamedh ghat-varanasi_india-andres_larin.jpg',
-    usedFor: 'Dashashwamedh Ghat, Varanasi',
-  },
-  manikarnika: {
-    file: 'Manikarnika Ghat, Varanasi, Uttar Pradesh, India (2011) 5.jpg',
-    usedFor: 'Manikarnika Ghat, Varanasi',
-  },
-  kashiVishwanath: {
-    file: 'Kashi Vishwanath Temple in 2025.jpg',
-    usedFor: 'Kashi Vishwanath Temple, Varanasi',
-  },
-  sarnath: {
-    file: 'Ancient Buddhist monasteries near Dhamekh Stupa Monument Site, Sarnath.jpg',
-    usedFor: 'Sarnath — Dhamek Stupa & ruins',
+  kalighat: {
+    file: 'Kalighat Kali Temple after renovation.jpg',
+    usedFor: 'Kalighat Kali Temple, Kolkata',
   },
   gaya: {
     file: 'Vishnupad Temple,Updated.jpg',
@@ -90,9 +70,39 @@ export const destinationCredits = {
     file: 'Mahabodhitemple.jpg',
     usedFor: 'Mahabodhi Temple, Bodh Gaya',
   },
-  bhadrachalam: {
-    file: 'Sri sita rama temple bhadrachalam temple view.jpg',
-    usedFor: 'Sita Ramachandraswamy Temple, Bhadrachalam',
+  kashiVishwanath: {
+    file: 'Kashi Vishwanath Temple in 2025.jpg',
+    usedFor: 'Kashi Vishwanath Temple, Varanasi',
+  },
+  ayodhya: {
+    file: 'Shri Ram Janambhoomi Mandir, Ayodhya Dham.jpg',
+    usedFor: 'Shri Ram Janmabhoomi Mandir, Ayodhya',
+  },
+  alopiDevi: {
+    file: 'Alop Shankari Devi Mandir.jpg',
+    usedFor: 'Alopi Devi Mandir, Prayagraj (Allahabad)',
+  },
+  prayagraj: {
+    file: 'NorthIndiaCircuit 250.jpg',
+    usedFor: 'Triveni Sangam, Prayagraj',
+  },
+  mankameshwar: {
+    file: 'Golden domes of Mankameshwar Temple courtyard, Prayagraj (2026-12-24).jpg',
+    usedFor: 'Mankameshwar Temple, Prayagraj (Prayag)',
+  },
+  kanakaMahalakshmi: {
+    title: 'Sri Kanaka Mahalakshmi Ammavari Devasthanam — official gallery',
+    file: 'Official temple gallery, skmlt.in (image 1)',
+    fileLabel: 'Source',
+    usedFor: 'Sri Kanaka Mahalakshmi Ammavari Devasthanam, Visakhapatnam',
+    sourceUrl: 'https://skmlt.in/',
+    linkLabel: 'Visit temple site',
+    license: 'Official temple website photograph; rights remain with the temple',
+    note: 'Photograph of the presiding deity published in the temple’s own website gallery. It is not under a Wikimedia Commons licence; confirm reuse permission with Sri Kanaka Mahalakshmi Ammavari Devasthanam before public launch.',
+  },
+  kailasagiri: {
+    file: 'Kailasagiri.jpg',
+    usedFor: 'Kailasagiri, Visakhapatnam',
   },
   srisailam: {
     file: 'Entrance of Srisailam temple.jpg',
@@ -122,31 +132,30 @@ export const destinationCredits = {
 
 export const destinationCreditList = Object.entries(destinationCredits).map(([id, c]) => ({
   id,
-  title: c.file.replace(/\.(jpe?g|png)$/i, '').replaceAll('_', ' '),
+  title: c.title || c.file.replace(/\.(jpe?g|png)$/i, '').replaceAll('_', ' '),
   file: c.file,
+  fileLabel: c.fileLabel || 'Commons file',
   usedFor: c.usedFor,
-  sourceUrl: commons(c.file),
-  license: 'Free licence shown on the Wikimedia Commons file page',
+  sourceUrl: c.sourceUrl || commons(c.file),
+  linkLabel: c.linkLabel || 'View file page',
+  license: c.license || 'Free licence shown on the Wikimedia Commons file page',
+  note: c.note || '',
 }))
 
 export const brandCredits = [
   {
     id: 'logo',
-    title: 'SVDT official logo',
-    usedFor: 'Header, footer, About page and favicon',
-    sourceUrl: 'https://gst-contracts.s3.amazonaws.com/uploads/bcc/cms/asset/avatar/7881/logo.png',
-    archivedFrom:
-      'http://web.archive.org/web/20230223131316/http://www.srivijayadurgatravels.com/',
-    note: 'Operator-published logo from SVDT’s earlier official website (archived 23 Feb 2023). Not redrawn, recoloured or AI-generated.',
+    title: 'SVDT official logo (2026)',
+    usedFor: 'Header, footer, Home and About plates, JSON-LD logo',
+    sourceUrl: null,
+    note: 'Official logo supplied by SVDT in 2026 (source file design-assets/source/brand/svdt-logo-2026.jpeg). Only the surrounding white margin was trimmed; colours, proportions and artwork are unchanged. Never redrawn, recoloured, stretched or AI-generated.',
   },
   {
     id: 'favicon',
     title: 'SVDT favicon',
     usedFor: 'Browser tab icon',
-    sourceUrl: 'https://gst-contracts.s3.amazonaws.com/uploads/bcc/cms/asset/avatar/7924/fav-icon.png',
-    archivedFrom:
-      'http://web.archive.org/web/20230223131316/http://www.srivijayadurgatravels.com/',
-    note: 'Operator-published favicon from the earlier official website.',
+    sourceUrl: null,
+    note: 'Temple crest taken from the same 2026 official logo and padded to 64 × 64 px on white. Not redrawn or AI-generated.',
   },
   {
     id: 'fleet',

@@ -105,13 +105,13 @@ export default function About() {
                     </p>
                   </div>
                 </div>
-                <div className="absolute -top-5 left-4 rounded-2xl bg-cream-50 px-3 py-2 shadow-card ring-1 ring-black/5 sm:left-5">
+                <div className="absolute -top-5 left-4 rounded-2xl bg-white px-2 py-1.5 shadow-card ring-1 ring-black/5 sm:left-5">
                   <img
                     src="/images/brand/svdt-logo.png"
                     alt="Sri Vijaya Durga Travels — official logo"
-                    width="365"
-                    height="88"
-                    className="h-8 w-auto sm:h-9"
+                    width="891"
+                    height="752"
+                    className="h-16 w-auto sm:h-20"
                   />
                 </div>
               </div>

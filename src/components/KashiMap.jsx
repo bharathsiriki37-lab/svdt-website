@@ -1,16 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MapPin, Minus, Plus, RotateCcw } from 'lucide-react'
+import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { getStopDestination } from '../data/tours'
-import {
-  ASPECT,
-  KASHI_FAN_THRESHOLD,
-  KASHI_W,
-  MAP,
-  OVERVIEW_VIEW,
-  clampView,
-  fitPoints,
-  project,
-} from '../lib/map'
+import { ASPECT, MAP, OVERVIEW_VIEW, clampView, fitPoints, project } from '../lib/map'
 import { useElementWidth } from '../lib/useElementWidth'
 
 const ROLE_STYLE = {
@@ -21,72 +12,43 @@ const ROLE_STYLE = {
   return: { fill: '#CFE0DF', stroke: '#10252B', text: '#0C1B1F' },
 }
 
-/** Below this card width the Kashi zoom uses the compact layout. */
+/** Below this card width the labels use the compact placement. */
 const WIDE_LAYOUT_MIN = 600
 /** At or above this width the legend sits over the bottom of the card. */
 const LEGEND_OVERLAY_MIN = 768
+/** Show every label once a view is zoomed in at least this far. */
+const ALL_LABEL_W = 1000
 /** Minimum centre-to-centre distance (px) when separating crowded markers. */
 const MIN_MARKER_GAP = 28
+/** Extra clearance around the selected marker and its 1.9× selection ring. */
+const MIN_SELECTED_GAP = 14 * 1.9 + 10.5 + 2
 /** Inset (px) keeping markers off the card edge. */
 const EDGE_PAD = 15
 /** Radius (px) of the ring drawn around the selected marker (14 × 1.9). */
 const RING_PX = 14 * 1.9
 
 /**
- * Kashi zoom layout, keyed by destination id.
- *
- * WIDE (card ≥ 600px): [dx, dy, labelSide] in pixels from the anchor
- * (centre-x, 0.565 × height) on an 812px-wide card, scaled with card width.
- *
- * COMPACT (card < 600px): [xFraction, yFraction, labelSide] of the card.
- * Only the selected marker's label is drawn in the compact layout.
- */
-const SLOTS_WIDE = {
-  sarnath: [0, -235, 'r'],
-  annapurna: [-235, -175, 'r'],
-  kaalBhairav: [-95, -150, 'l'],
-  durgaKund: [100, -170, 'r'],
-  manikarnika: [255, -95, 'l'],
-  dashashwamedh: [295, 0, 'l'],
-  vishalakshi: [225, 95, 'r'],
-  newVishwanath: [115, 160, 'r'],
-  tulsiManas: [-35, 150, 'r'],
-  sankatMochan: [-225, 110, 'r'],
-  kashiVishwanath: [-10, 10, 'l'],
-}
-
-const SLOTS_COMPACT = {
-  sarnath: [0.5, 0.155, 'r'],
-  annapurna: [0.22, 0.2, 'r'],
-  durgaKund: [0.66, 0.21, 'l'],
-  kaalBhairav: [0.26, 0.37, 'r'],
-  manikarnika: [0.7, 0.37, 'l'],
-  sankatMochan: [0.12, 0.55, 'r'],
-  kashiVishwanath: [0.5, 0.56, 'r'],
-  dashashwamedh: [0.87, 0.72, 'l'],
-  tulsiManas: [0.2, 0.72, 'r'],
-  vishalakshi: [0.76, 0.85, 'l'],
-  newVishwanath: [0.5, 0.85, 'r'],
-}
-
-/**
- * Small screen-space pushes (px at an 812px card, scaled with width) that
- * seed crowded markers in a readable direction around their zone anchor
- * before the de-overlap pass runs: [anchorDestinationId, dx, dy].
+ * Screen-space pushes (px at an 812px card, scaled with card width) that seed
+ * crowded markers in a readable direction before the de-overlap pass runs:
+ * [anchorDestinationId, dx, dy]. Clusters: Prayagraj trio, Puri–Konark–Sakshi
+ * Gopal, Gaya–Bodh Gaya, Dakshineswar–Kalighat and the Visakhapatnam group.
  */
 const ZONE_SEEDS = {
-  sarnath: ['kashiVishwanath', 34, -22],
-  gaya: ['kashiVishwanath', 64, 10],
-  bodhgaya: ['kashiVishwanath', 40, 44],
-  prayagraj: ['kashiVishwanath', -58, -24],
-  chitrakoot: ['kashiVishwanath', -66, 12],
-  ayodhya: ['kashiVishwanath', -28, -42],
-  vijayawada: ['rajamahendravaram', -30, 22],
-  bhadrachalam: ['rajamahendravaram', -4, -32],
+  alopiDevi: ['prayagraj', 26, -14],
+  prayagraj: ['prayagraj', 8, 24],
+  mankameshwar: ['prayagraj', -26, -8],
+  sakshigopal: ['puri', -22, -16],
+  puri: ['puri', 4, 22],
+  konark: ['puri', 28, -10],
+  bodhgaya: ['gaya', 20, 14],
+  gaya: ['gaya', -18, -12],
+  dakshineswar: ['kalighat', 18, -18],
+  kalighat: ['kalighat', -14, 16],
+  anakapalli: ['kanakaMahalakshmi', -28, -6],
+  simhachalam: ['kanakaMahalakshmi', -10, -26],
+  kailasagiri: ['kanakaMahalakshmi', 26, -8],
+  kanakaMahalakshmi: ['kanakaMahalakshmi', 0, 18],
 }
-
-/** Sarnath sits beside Varanasi, so it joins the Kashi fan when zoomed in. */
-const joinsKashiFan = (item) => item.isKashi || item.dest.id === 'sarnath'
 
 /**
  * Conservative advance-width estimate (in em) for a Manrope Bold label,
@@ -121,13 +83,13 @@ function LegendContent() {
         <span className="h-2.5 w-2.5 rounded-full border-2 border-[#571725] bg-gold-400" /> Outbound
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full border-2 border-gold-200 bg-[#1F4B55]" /> Kashi Darshan
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full border-2 border-gold-200 bg-maroon-700" /> Final destination
+        <span className="h-2.5 w-2.5 rounded-full border-2 border-gold-200 bg-[#1F4B55]" /> Darshan
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className="h-2.5 w-2.5 rounded-full border-2 border-[#10252B] bg-[#CFE0DF]" /> Return
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="h-2.5 w-2.5 rounded-full border-2 border-gold-200 bg-maroon-700" /> Final / Home
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className="h-px w-4 border-t-2 border-solid border-gold-300" /> Outbound route
@@ -139,13 +101,19 @@ function LegendContent() {
   )
 }
 
+const LEGS = [
+  { id: 'outbound', label: 'Outbound', range: 'Stops 01–10', start: 0, end: 10, roles: ['start', 'outbound'] },
+  { id: 'darshan', label: 'Darshan', range: 'Stops 11–16', start: 10, end: 16, roles: ['darshan'] },
+  { id: 'return', label: 'Return', range: 'Stops 17–22', start: 16, end: 22, roles: ['return', 'final'] },
+]
+const legScope = (name) => LEGS.find((l) => l.id === name) || null
+
 export default function KashiMap({ tour, selected, onSelect }) {
   const wrapRef = useRef(null)
   const width = Math.max(useElementWidth(wrapRef, 812), 1)
   const height = width / ASPECT
   const wideLayout = width >= WIDE_LAYOUT_MIN
   const legendOverlay = width >= LEGEND_OVERLAY_MIN
-  const anchorY = wideLayout ? 0.565 : 0.56
 
   const items = useMemo(
     () =>
@@ -156,101 +124,70 @@ export default function KashiMap({ tour, selected, onSelect }) {
           dest,
           index: i,
           point: project(dest.lat, dest.lng),
-          isKashi: s.role === 'darshan' || s.role === 'final',
         }
       }),
     [tour],
   )
 
-  const kashiCenter = useMemo(() => {
-    const cluster = items.filter((i) => i.isKashi)
+  const legViews = useMemo(() => {
+    const make = (start, end, pad, minW) =>
+      fitPoints(items.slice(start, end).map((i) => i.point), { pad, minW })
     return {
-      x: cluster.reduce((sum, i) => sum + i.point.x, 0) / cluster.length,
-      y: cluster.reduce((sum, i) => sum + i.point.y, 0) / cluster.length,
+      outbound: make(0, 10, 0.62, 420),
+      darshan: make(10, 16, 0.66, 460),
+      return: make(16, 22, 0.62, 540),
     }
   }, [items])
 
-  const outboundView = useMemo(
-    () => fitPoints(items.slice(0, 18).map((i) => i.point), { pad: 0.6, minW: 500 }),
-    [items],
-  )
-  const returnView = useMemo(
-    () => fitPoints([...items.slice(17), items[0]].map((i) => i.point), { pad: 0.58, minW: 500 }),
-    [items],
-  )
-  // The Kashi view places the cluster mean at the fan anchor for the current
-  // card width; it is re-derived when the layout mode changes.
-  const kashiView = useMemo(() => {
-    const h = KASHI_W / ASPECT
-    return { x: kashiCenter.x - KASHI_W / 2, y: kashiCenter.y - anchorY * h, w: KASHI_W, h }
-  }, [kashiCenter, anchorY])
+  const viewForPreset = (name) => {
+    if (name === 'outbound') return legViews.outbound
+    if (name === 'darshan') return legViews.darshan
+    if (name === 'return') return legViews.return
+    return OVERVIEW_VIEW
+  }
 
   const [view, setView] = useState(OVERVIEW_VIEW)
   const [preset, setPreset] = useState('india')
 
-  // Keep the Kashi preset centred on the fan anchor if the card resizes
-  // across the wide/compact layout threshold.
-  useEffect(() => {
-    if (preset === 'kashi') setView(kashiView)
-  }, [preset, kashiView])
+  // In a leg view only that leg's stops are drawn, so other legs cannot crowd
+  // the frame or leak in along the edge. Custom zooms and All India show all.
+  const scope = legScope(preset)
+  const visibleItems = useMemo(
+    () => (scope ? items.slice(scope.start, scope.end) : items),
+    [items, scope],
+  )
 
-  // Where the Kashi cluster mean falls on the current card.
-  const kashiPx = {
-    x: ((kashiCenter.x - view.x) / view.w) * width,
-    y: ((kashiCenter.y - view.y) / view.h) * height,
-  }
-  const kashiInFrame =
-    kashiPx.x > 0 && kashiPx.x < width && kashiPx.y > 0 && kashiPx.y < height
-  const showKashi = view.w < KASHI_FAN_THRESHOLD && kashiInFrame
-
-  // React to the selected stop: bring a Kashi shrine into the Kashi view, and
-  // bring an off-screen outbound or return stop back into frame. Manual zooming
-  // is left untouched unless the selected marker would be out of view.
+  // Bringing an out-of-scope or off-screen stop into view picks its leg view.
   useEffect(() => {
     const item = items[selected]
     if (!item) return
-    if (item.isKashi) {
-      const inFrame =
-        kashiPx.x > 0 && kashiPx.x < width && kashiPx.y > 0 && kashiPx.y < height
-      if (view.w >= KASHI_FAN_THRESHOLD || !inFrame) setPreset('kashi')
-      return
-    }
+    const leg = LEGS.find((l) => l.roles.includes(item.role))
+    const inScope = !scope || (item.index >= scope.start && item.index < scope.end)
     const p = item.point
     const visible =
+      inScope &&
       p.x > view.x + view.w * 0.03 &&
       p.x < view.x + view.w * 0.97 &&
       p.y > view.y + view.h * 0.03 &&
-      p.y < view.y + view.h * 0.9
-    if (!visible) {
-      if (item.role === 'return') {
-        setView(returnView)
-        setPreset('return')
-      } else if (item.role === 'start' || item.role === 'outbound') {
-        setView(outboundView)
-        setPreset('outbound')
-      } else {
-        setView(OVERVIEW_VIEW)
-        setPreset('india')
+      p.y < view.y + view.h * 0.92
+    if (visible) return
+    if (leg) {
+      if (leg.id !== preset) {
+        setView(viewForPreset(leg.id))
+        setPreset(leg.id)
       }
+    } else if (!inScope) {
+      setView(OVERVIEW_VIEW)
+      setPreset('india')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected])
 
   const goPreset = (name) => {
     setPreset(name)
-    if (name === 'india') {
-      setView(OVERVIEW_VIEW)
-      if (items[selected]?.role === 'darshan') onSelect(17)
-    } else if (name === 'outbound') {
-      setView(outboundView)
-      if (items[selected]?.role === 'return' || items[selected]?.role === 'darshan') onSelect(0)
-    } else if (name === 'return') {
-      setView(returnView)
-      if (!['return'].includes(items[selected]?.role)) onSelect(18)
-    } else if (name === 'kashi') {
-      setView(kashiView)
-      if (!items[selected]?.isKashi) onSelect(8)
-    }
+    setView(viewForPreset(name))
+    const leg = LEGS.find((l) => l.id === name)
+    if (leg && (selected < leg.start || selected >= leg.end)) onSelect(leg.start)
   }
 
   // Zoom around the selected stop so the focus stays put while the map scales.
@@ -264,19 +201,12 @@ export default function KashiMap({ tour, selected, onSelect }) {
     const ay = inView ? fy : 0.5
     const nextW = Math.min(Math.max(view.w * factor, 8.5), 2300)
     const nextH = nextW / ASPECT
-    setView(
-      clampView({ x: focus.x - ax * nextW, y: focus.y - ay * nextH, w: nextW, h: nextH }),
-    )
+    setView(clampView({ x: focus.x - ax * nextW, y: focus.y - ay * nextH, w: nextW, h: nextH }))
     setPreset('custom')
   }
 
-  const openKashiCluster = () => {
-    setPreset('kashi')
-    setView(kashiView)
-    onSelect(8)
-  }
-
   const pxToUnits = view.w / width
+  const showAllLabels = view.w < ALL_LABEL_W
 
   /* ------------------------------------------------------------------ *
    * Placement: compute every marker in card pixels first, then convert  *
@@ -294,67 +224,11 @@ export default function KashiMap({ tour, selected, onSelect }) {
     ]),
   )
 
-  // Fan slot positions (Kashi zoom only), clamped so the fan stays on-card
-  // even when the user free-zooms near Varanasi.
-  const slotPx = new Map()
-  if (showKashi) {
-    const designAnchor = { x: width / 2, y: height * anchorY }
-    const offsets = new Map()
-    const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity }
-    for (const [id, v] of Object.entries(wideLayout ? SLOTS_WIDE : SLOTS_COMPACT)) {
-      let dx
-      let dy
-      let side
-      if (wideLayout) {
-        const s = width / 812
-        dx = v[0] * s
-        dy = v[1] * s
-        side = v[2]
-      } else {
-        dx = v[0] * width - designAnchor.x
-        dy = v[1] * height - designAnchor.y
-        side = v[2]
-      }
-      offsets.set(id, { dx, dy, side })
-      bounds.minX = Math.min(bounds.minX, dx)
-      bounds.maxX = Math.max(bounds.maxX, dx)
-      bounds.minY = Math.min(bounds.minY, dy)
-      bounds.maxY = Math.max(bounds.maxY, dy)
-    }
-    const ax = Math.min(
-      Math.max(kashiPx.x, RING_PX - bounds.minX),
-      width - RING_PX - bounds.maxX,
-    )
-    const ay = Math.min(
-      Math.max(kashiPx.y, RING_PX - bounds.minY),
-      height - RING_PX - bounds.maxY,
-    )
-    for (const [id, o] of offsets) {
-      slotPx.set(id, { x: ax + o.dx, y: ay + o.dy, side: o.side })
-    }
-  }
-
   const seedScale = Math.min(1.25, Math.max(0.4, width / 812))
-  const layout = items.map((item) => {
+  const layout = visibleItems.map((item) => {
     const id = item.dest.id
     const tp = truePx.get(id)
-    const visible = showKashi || item.role !== 'darshan'
     const inFrame = tp.x > -16 && tp.x < width + 16 && tp.y > -16 && tp.y < height + 16
-    const fanned = showKashi && visible && joinsKashiFan(item)
-    if (fanned) {
-      const slot = slotPx.get(id)
-      return {
-        item,
-        visible,
-        fanned: true,
-        inFrame: true,
-        tx: tp.x,
-        ty: tp.y,
-        x: slot.x,
-        y: slot.y,
-        side: slot.side,
-      }
-    }
     let x = tp.x
     let y = tp.y
     if (inFrame) {
@@ -367,13 +241,13 @@ export default function KashiMap({ tour, selected, onSelect }) {
       x = Math.min(Math.max(x, EDGE_PAD), width - EDGE_PAD)
       y = Math.min(Math.max(y, EDGE_PAD), height - EDGE_PAD)
     }
-    return { item, visible, fanned: false, inFrame, tx: tp.x, ty: tp.y, x, y, side: x / width > 0.72 ? 'l' : 'r' }
+    return { item, inFrame, tx: tp.x, ty: tp.y, x, y, side: x / width > 0.72 ? 'l' : 'r' }
   })
 
   // De-overlap crowded markers in screen space so every visible number keeps
   // a comfortable gap at any card width.
-  const movable = layout.filter((l) => l.visible && !l.fanned && l.inFrame)
-  for (let iter = 0; iter < 80; iter++) {
+  const movable = layout.filter((l) => l.inFrame)
+  for (let iter = 0; iter < 140; iter++) {
     let moved = false
     for (let i = 0; i < movable.length; i++) {
       for (let j = i + 1; j < movable.length; j++) {
@@ -382,13 +256,15 @@ export default function KashiMap({ tour, selected, onSelect }) {
         let dx = b.x - a.x
         let dy = b.y - a.y
         let d = Math.hypot(dx, dy)
-        if (d < MIN_MARKER_GAP) {
+        const gap =
+          a.item.index === selected || b.item.index === selected ? MIN_SELECTED_GAP : MIN_MARKER_GAP
+        if (d < gap) {
           if (d < 0.01) {
             dx = 1
             dy = 0
             d = 1
           }
-          const push = (MIN_MARKER_GAP - d) / 2
+          const push = (gap - d) / 2
           dx /= d
           dy /= d
           a.x -= dx * push
@@ -417,21 +293,14 @@ export default function KashiMap({ tour, selected, onSelect }) {
    * shrinking from 13px to 10px until it clears every marker, the     *
    * zoom controls and the card edges.                                 *
    * ------------------------------------------------------------------ */
+  const present = layout.filter((l) => l.inFrame)
   let compactLabel = null
   if (!wideLayout) {
-    const lay = layout.find((l) => l.visible && l.item.index === selected)
+    const lay = present.find((l) => l.item.index === selected)
     if (lay) {
       const em = labelEm(lay.item.dest.shortName)
       const ringGap = 14 * 1.9 + 4
-      const others = layout.filter(
-        (l) =>
-          l.visible &&
-          l.item.index !== selected &&
-          l.x > -14 &&
-          l.x < width + 14 &&
-          l.y > -14 &&
-          l.y < height + 14,
-      )
+      const others = present.filter((l) => l.item.index !== selected)
       const pref = lay.side === 'l' ? 'l' : 'r'
       const modes = [pref, pref === 'r' ? 'l' : 'r', 'below', 'above', 'br', 'bl', 'tr', 'tl']
       let best = null
@@ -474,19 +343,9 @@ export default function KashiMap({ tour, selected, onSelect }) {
         if (best && best.penalty === 0) break
       }
       const { rect, fs, mode } = best
-      const anchor =
-        mode === 'l' || mode === 'bl' || mode === 'tl'
-          ? 'end'
-          : mode === 'r' || mode === 'br' || mode === 'tr'
-            ? 'start'
-            : 'middle'
+      const anchor = mode === 'l' || mode === 'bl' || mode === 'tl' ? 'end' : mode === 'r' || mode === 'br' || mode === 'tr' ? 'start' : 'middle'
       compactLabel = {
-        x:
-          anchor === 'start'
-            ? rect.x
-            : anchor === 'end'
-              ? rect.x + rect.w
-              : rect.x + rect.w / 2,
+        x: anchor === 'start' ? rect.x : anchor === 'end' ? rect.x + rect.w : rect.x + rect.w / 2,
         y: rect.y + 0.8 * fs,
         anchor,
         fontSizePx: fs,
@@ -500,38 +359,29 @@ export default function KashiMap({ tour, selected, onSelect }) {
     y: view.y + (py / height) * view.h,
   })
 
-  // Resolve display geometry for every visible marker.
-  const markers = layout
-    .filter((l) => l.visible)
-    .map((l) => {
-      const pt = toUnits(l.x, l.y)
-      const displaced = Math.hypot(l.x - l.tx, l.y - l.ty)
-      const isSelected = l.item.index === selected
-      const style = ROLE_STYLE[l.item.role] || ROLE_STYLE.outbound
-      const rPx = isSelected ? 14 : 10.5
-      const r = rPx * pxToUnits
-      const showLabel = showKashi
-        ? l.fanned
-          ? wideLayout || isSelected
-          : isSelected
-        : isSelected
-      return {
-        ...l,
-        pt,
-        displaced,
-        isSelected,
-        style,
-        rPx,
-        r,
-        showLabel,
-        label: null,
-      }
-    })
+  // Resolve display geometry for every marker in frame.
+  const markers = present.map((l) => {
+    const pt = toUnits(l.x, l.y)
+    const displaced = Math.hypot(l.x - l.tx, l.y - l.ty)
+    const isSelected = l.item.index === selected
+    const style = ROLE_STYLE[l.item.role] || ROLE_STYLE.outbound
+    const rPx = isSelected ? 14 : 10.5
+    const r = rPx * pxToUnits
+    return {
+      ...l,
+      pt,
+      displaced,
+      isSelected,
+      style,
+      rPx,
+      r,
+      showLabel: isSelected || (showAllLabels && wideLayout),
+      label: null,
+    }
+  })
 
   // Selected marker last so its ring and label sit on top.
-  const markerOrder = [...markers].sort(
-    (a, b) => Number(a.isSelected) - Number(b.isSelected),
-  )
+  const markerOrder = [...markers].sort((a, b) => Number(a.isSelected) - Number(b.isSelected))
 
   /* ------------------------------------------------------------------ *
    * Label placement. Every visible label is chosen against the real  *
@@ -597,8 +447,7 @@ export default function KashiMap({ tour, selected, onSelect }) {
       if (best && best.penalty === 0) break
     }
     const { rect, fs, mode } = best
-    const anchor =
-      mode === 'r' ? 'start' : mode === 'l' ? 'end' : 'middle'
+    const anchor = mode === 'r' ? 'start' : mode === 'l' ? 'end' : 'middle'
     m.label = {
       x: anchor === 'start' ? rect.x : anchor === 'end' ? rect.x + rect.w : rect.x + rect.w / 2,
       y: rect.y + 0.8 * fs,
@@ -610,40 +459,39 @@ export default function KashiMap({ tour, selected, onSelect }) {
 
   const labelOrder = markerOrder.filter((m) => m.showLabel)
 
-  // Route polylines follow true geography; leaders reconnect displaced markers.
-  const outboundPoints = items
-    .slice(0, 18)
-    .map((i) => `${i.point.x},${i.point.y}`)
-    .join(' ')
-  const returnPoints = [items[17], ...items.slice(18), items[0]]
-    .map((i) => `${i.point.x},${i.point.y}`)
-    .join(' ')
+  // Route polylines follow true geography; in a leg view they show only that
+  // leg's stretch of the circuit. Leaders reconnect displaced markers.
+  const outboundSlice =
+    preset === 'outbound' ? [0, 10] : preset === 'darshan' ? [9, 16] : preset === 'return' ? null : [0, 16]
+  const returnSlice =
+    preset === 'return' ? [15, 22] : preset === 'darshan' || preset === 'outbound' ? null : [15, 22]
+  const polyline = (range) =>
+    range
+      ? items
+          .slice(range[0], range[1])
+          .map((i) => `${i.point.x},${i.point.y}`)
+          .join(' ')
+      : ''
+  const outboundPoints = polyline(outboundSlice)
+  const returnPoints = polyline(returnSlice)
 
-  const leaders = markers.filter((m) => m.inFrame && m.displaced > 2)
-
-  const clusterVisible =
-    !showKashi && kashiPx.x > -10 && kashiPx.x < width + 10 && kashiPx.y > -10 && kashiPx.y < height + 10
-
-  const clusterButton = (extraClass) => (
-    <button
-      type="button"
-      onClick={openKashiCluster}
-      className={`group inline-flex items-center gap-1.5 rounded-full border border-gold-300/70 bg-ink-950/92 py-1.5 pl-2 pr-3 text-[10px] font-bold text-cream-50 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.75)] backdrop-blur-md transition-all duration-300 hover:border-gold-200 hover:bg-maroon-800 hover:brightness-110 sm:text-[11px] ${extraClass}`}
-      aria-label="Open the Kashi darshan cluster: stops 9 to 17, nine shrines in Varanasi"
-    >
-      <span className="relative flex h-5 w-5 items-center justify-center rounded-full bg-gold-sheen text-ink-950">
-        <MapPin className="h-3 w-3" aria-hidden="true" />
-      </span>
-      <span className="whitespace-nowrap">Kashi darshan · 9 stops</span>
-    </button>
-  )
+  const leaders = markers.filter((m) => m.displaced > 2)
 
   const presets = [
     { id: 'india', label: 'All India' },
-    { id: 'outbound', label: 'Outbound' },
-    { id: 'kashi', label: 'Kashi Darshan' },
-    { id: 'return', label: 'Return' },
+    { id: 'outbound', label: 'Outbound', range: 'Stops 01–10' },
+    { id: 'darshan', label: 'Darshan', range: 'Stops 11–16' },
+    { id: 'return', label: 'Return', range: 'Stops 17–22' },
   ]
+
+  const viewDescription =
+    preset === 'outbound'
+      ? 'Outbound view, stops 1 to 10 along the east coast and Odisha.'
+      : preset === 'darshan'
+        ? 'Darshan view, stops 11 to 16: Kolkata, Gaya, Kashi and Ayodhya.'
+        : preset === 'return'
+          ? 'Return view, stops 17 to 22: Prayagraj, Visakhapatnam and the road home.'
+          : 'All India overview showing all 22 kshetralu.'
 
   return (
     <div>
@@ -659,6 +507,7 @@ export default function KashiMap({ tour, selected, onSelect }) {
               type="button"
               onClick={() => goPreset(p.id)}
               aria-pressed={preset === p.id}
+              aria-label={p.range ? `${p.label} view, ${p.range}` : p.label}
               className={`rounded-full px-3.5 py-2 text-[11px] font-bold transition-all duration-300 sm:text-xs ${
                 preset === p.id
                   ? 'bg-maroon-800 text-cream-50 shadow-soft'
@@ -700,50 +549,58 @@ export default function KashiMap({ tour, selected, onSelect }) {
             preserveAspectRatio="none"
           />
 
-          {/* Outbound route: Rajamahendravaram → Kashi Vishwanath */}
-          <polyline
-            points={outboundPoints}
-            fill="none"
-            stroke="#360C15"
-            strokeOpacity="0.55"
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-          <polyline
-            points={outboundPoints}
-            fill="none"
-            stroke="#E4C58D"
-            strokeWidth="2.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
+          {/* Outbound route: Annavaram → Ayodhya (stops 01–16) */}
+          {outboundPoints && (
+            <>
+              <polyline
+                points={outboundPoints}
+                fill="none"
+                stroke="#360C15"
+                strokeOpacity="0.55"
+                strokeWidth="7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+              <polyline
+                points={outboundPoints}
+                fill="none"
+                stroke="#E4C58D"
+                strokeWidth="2.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </>
+          )}
 
-          {/* Return route: Kashi → Sarnath → Gaya → Bodh Gaya → Bhadrachalam → home */}
-          <polyline
-            points={returnPoints}
-            fill="none"
-            stroke="#0C1B1F"
-            strokeOpacity="0.6"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-          <polyline
-            points={returnPoints}
-            fill="none"
-            stroke="#F1D6A3"
-            strokeWidth="2.4"
-            strokeDasharray="2.5 8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
+          {/* Return route: Ayodhya → Prayagraj → Visakhapatnam → home (stops 16–22) */}
+          {returnPoints && (
+            <>
+              <polyline
+                points={returnPoints}
+                fill="none"
+                stroke="#0C1B1F"
+                strokeOpacity="0.6"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+              <polyline
+                points={returnPoints}
+                fill="none"
+                stroke="#F1D6A3"
+                strokeWidth="2.4"
+                strokeDasharray="2.5 8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </>
+          )}
 
-          {/* Leader lines from true locations to fanned or nudged markers */}
+          {/* Leader lines from true locations to nudged markers */}
           {leaders.map((m) => (
             <g key={`leader-${m.item.dest.id}`} aria-hidden="true">
               <line
@@ -757,12 +614,7 @@ export default function KashiMap({ tour, selected, onSelect }) {
                 strokeDasharray="1.5 3"
                 vectorEffect="non-scaling-stroke"
               />
-              <circle
-                cx={m.item.point.x}
-                cy={m.item.point.y}
-                r={2.1 * pxToUnits}
-                fill="#E4C58D"
-              />
+              <circle cx={m.item.point.x} cy={m.item.point.y} r={2.1 * pxToUnits} fill="#E4C58D" />
             </g>
           ))}
 
@@ -819,7 +671,7 @@ export default function KashiMap({ tour, selected, onSelect }) {
                   dominantBaseline="middle"
                   fontFamily="Manrope, sans-serif"
                   fontWeight="800"
-                  fontSize={(item.isKashi ? (isSelected ? 13 : 11) : isSelected ? 13 : 10.5) * pxToUnits}
+                  fontSize={(isSelected ? 13 : 10.5) * pxToUnits}
                   fill={style.text}
                   style={{ pointerEvents: 'none', userSelect: 'none' }}
                 >
@@ -856,8 +708,6 @@ export default function KashiMap({ tour, selected, onSelect }) {
           })}
         </svg>
 
-        {clusterVisible && wideLayout && clusterButton('absolute left-3 top-3 z-10')}
-
         <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink-950/78 shadow-lg backdrop-blur-md">
           <button
             type="button"
@@ -892,19 +742,10 @@ export default function KashiMap({ tour, selected, onSelect }) {
         )}
 
         <p className="sr-only">
-          {showKashi
-            ? 'Kashi darshan view showing ten shrines in Varanasi and Sarnath. Markers fan out into a readable layout with leader lines to their true locations.'
-            : 'Overview map. Kashi Vishwanath is shown at Varanasi, with a Kashi darshan button to open the nine other shrines.'}{' '}
-          Selected stop: {items[selected]?.index + 1}. {items[selected]?.dest.name}. Map is indicative and
-          not to scale.
+          {viewDescription} Selected stop: {items[selected]?.index + 1}. {items[selected]?.dest.name}. Displaced
+          markers are joined to their true positions by leader lines. Map is indicative and not to scale.
         </p>
       </div>
-
-      {clusterVisible && !wideLayout && (
-        <div className="mt-2 flex">
-          {clusterButton('shadow-soft hover:border-gold-200')}
-        </div>
-      )}
 
       {!legendOverlay && (
         <div className="mt-2 rounded-3xl border border-ink-900/10 bg-[#0c1a1f] px-3.5 py-3 shadow-soft">
